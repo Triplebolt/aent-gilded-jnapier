@@ -15,7 +15,7 @@ public class GildedRoseTest
 
     static Item AfterOneUpdate(string name, int sellIn, int quality)
     {
-        IList<Item> items = new List<Item> { new Item { Name = name, SellIn = sellIn, Quality = quality } };
+        var items = new List<Item> { new Item { Name = name, SellIn = sellIn, Quality = quality } };
         new GildedRose(items).UpdateQuality();
         return items[0];
     }
@@ -23,7 +23,7 @@ public class GildedRoseTest
     [Fact]
     public void KeepsItemNameUnchanged()
     {
-        IList<Item> Items = new List<Item> { new Item { Name = "foo", SellIn = 0, Quality = 0 } };
+        var Items = new List<Item> { new Item { Name = "foo", SellIn = 0, Quality = 0 } };
         GildedRose app = new GildedRose(Items);
         app.UpdateQuality();
         Assert.Equal("foo", Items[0].Name);
