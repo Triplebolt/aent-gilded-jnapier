@@ -38,3 +38,8 @@ dotnet_analyzer_diagnostic.category-Roslynator.severity = suggestion
 
 [*.{xml,csproj,props,targets}]
 indent_size = 2
+
+# Test projects: underscored method names are a deliberate xUnit naming
+# convention, so the "no underscores in member names" rule is just noise here.
+[GildedRoseTests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
