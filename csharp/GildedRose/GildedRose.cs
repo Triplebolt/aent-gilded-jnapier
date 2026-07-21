@@ -1,9 +1,13 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace GildedRoseKata;
 
 public class GildedRose
 {
+    const string AgedBrie = "Aged Brie";
+    const string Sulfuras = "Sulfuras, Hand of Ragnaros";
+    const string BackstagePass = "Backstage passes to a TAFKAL80ETC concert";
+
     IList<Item> Items;
 
     public GildedRose(IList<Item> Items)
@@ -13,77 +17,92 @@ public class GildedRose
 
     public void UpdateQuality()
     {
-        for (var i = 0; i < Items.Count; i++)
+        foreach (var item in Items)
         {
-            if (Items[i].Name != "Aged Brie" && Items[i].Name != "Backstage passes to a TAFKAL80ETC concert")
-            {
-                if (Items[i].Quality > 0)
-                {
-                    if (Items[i].Name != "Sulfuras, Hand of Ragnaros")
-                    {
-                        Items[i].Quality = Items[i].Quality - 1;
-                    }
-                }
-            }
-            else
-            {
-                if (Items[i].Quality < 50)
-                {
-                    Items[i].Quality = Items[i].Quality + 1;
+            UpdateItem(item);
+        }
+    }
 
-                    if (Items[i].Name == "Backstage passes to a TAFKAL80ETC concert")
-                    {
-                        if (Items[i].SellIn < 11)
-                        {
-                            if (Items[i].Quality < 50)
-                            {
-                                Items[i].Quality = Items[i].Quality + 1;
-                            }
-                        }
+    static void UpdateItem(Item item)
+    {
+        // Sulfuras is legendary: never sold, never changes.
+        if (item.Name == Sulfuras)
+        {
+            return;
+        }
 
-                        if (Items[i].SellIn < 6)
-                        {
-                            if (Items[i].Quality < 50)
-                            {
-                                Items[i].Quality = Items[i].Quality + 1;
-                            }
-                        }
-                    }
-                }
-            }
+        if (item.Name == AgedBrie)
+        {
+            UpdateAgedBrie(item);
+            return;
+        }
 
-            if (Items[i].Name != "Sulfuras, Hand of Ragnaros")
+        if (item.Name == BackstagePass)
+        {
+            UpdateBackstagePass(item);
+            return;
+        }
+
+        UpdateNormalItem(item);
+    }
+
+    // Normal items lose one quality per day (two once expired), never below 0.
+    static void UpdateNormalItem(Item item)
+    {
+        if (item.Quality > 0)
+        {
+            item.Quality--;
+        }
+
+        item.SellIn--;
+
+        if (item.SellIn < 0 && item.Quality > 0)
+        {
+            item.Quality--;
+        }
+    }
+
+    // Aged Brie increases in quality as it ages (twice as fast once expired),
+    // capped at 50.
+    static void UpdateAgedBrie(Item item)
+    {
+        if (item.Quality < 50)
+        {
+            item.Quality++;
+        }
+
+        item.SellIn--;
+
+        if (item.SellIn < 0 && item.Quality < 50)
+        {
+            item.Quality++;
+        }
+    }
+
+    // Backstage passes gain quality as the concert nears (+2 within 10 days,
+    // +3 within 5), capped at 50, then drop to 0 once the concert has passed.
+    static void UpdateBackstagePass(Item item)
+    {
+        if (item.Quality < 50)
+        {
+            item.Quality++;
+
+            if (item.SellIn < 11 && item.Quality < 50)
             {
-                Items[i].SellIn = Items[i].SellIn - 1;
+                item.Quality++;
             }
 
-            if (Items[i].SellIn < 0)
+            if (item.SellIn < 6 && item.Quality < 50)
             {
-                if (Items[i].Name != "Aged Brie")
-                {
-                    if (Items[i].Name != "Backstage passes to a TAFKAL80ETC concert")
-                    {
-                        if (Items[i].Quality > 0)
-                        {
-                            if (Items[i].Name != "Sulfuras, Hand of Ragnaros")
-                            {
-                                Items[i].Quality = Items[i].Quality - 1;
-                            }
-                        }
-                    }
-                    else
-                    {
-                        Items[i].Quality = Items[i].Quality - Items[i].Quality;
-                    }
-                }
-                else
-                {
-                    if (Items[i].Quality < 50)
-                    {
-                        Items[i].Quality = Items[i].Quality + 1;
-                    }
-                }
+                item.Quality++;
             }
+        }
+
+        item.SellIn--;
+
+        if (item.SellIn < 0)
+        {
+            item.Quality = 0;
         }
     }
 }
