@@ -30,7 +30,13 @@ check() {
   rm -f "$out" "$diffout"
 }
 
-run_csharp() { dotnet run --project "$ROOT/csharp/GildedRose" --configuration Release -- 30; }
+# Build first (build diagnostics/warnings go to stderr here), then run with
+# --no-build so only the program's own output reaches stdout. Without this,
+# `dotnet run` prints build warnings to stdout and they pollute the diff.
+run_csharp() {
+  dotnet build "$ROOT/csharp/GildedRose" --configuration Release --verbosity quiet 1>&2
+  dotnet run --project "$ROOT/csharp/GildedRose" --configuration Release --no-build -- 30
+}
 
 case "$TARGET" in
   csharp) check "C#" run_csharp ;;
