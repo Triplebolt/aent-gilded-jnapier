@@ -30,9 +30,6 @@ csharp_style_namespace_declarations = file_scoped:suggestion
 csharp_style_prefer_pattern_matching = true:suggestion
 csharp_style_throw_expression = true:suggestion
 
-# Unused usings / unnecessary code -> warnings
-dotnet_diagnostic.IDE0005.severity = warning
-
 # --- Roslynator: keep formatting analyzers as suggestions (not build-breaking) ---
 dotnet_analyzer_diagnostic.category-Roslynator.severity = suggestion
 
