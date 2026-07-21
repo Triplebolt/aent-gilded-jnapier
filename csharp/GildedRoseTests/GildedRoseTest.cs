@@ -108,6 +108,18 @@ public class GildedRoseTest
         Assert.Equal(expected, item.Quality);
     }
 
+    // The tier thresholds are exclusive: at exactly 11 days out the pass still
+    // gains only +1, and at exactly 6 days it gains +2 (not +3). Pins the precise
+    // `< 11` / `< 6` boundaries so an off-by-one refactor is caught here.
+    [Theory]
+    [InlineData(11, 20, 21)] // just outside the 10-day tier: +1
+    [InlineData(6, 20, 22)]  // just outside the 5-day tier: +2
+    public void Backstage_TierThresholdsAreExclusive(int sellIn, int quality, int expected)
+    {
+        var item = AfterOneUpdate(Backstage, sellIn, quality);
+        Assert.Equal(expected, item.Quality);
+    }
+
     [Fact]
     public void Backstage_DropsToZero_AfterConcert()
     {
